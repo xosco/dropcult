@@ -15,9 +15,22 @@ export default function ProfileHeader({ profile, avatarUrl, tracks }: ProfileHea
 
   useEffect(() => {
     const fac = new FastAverageColor()
+    
     fac.getColorAsync(avatarUrl, { algorithm: 'dominant' })
-      .then((color) => { setThemeColor(color.hex) })
-      .catch(() => { setThemeColor('#7a6400') })
+      .then((color) => {
+        // --- ЗАЩИТА ОТ БЕЛОГО ЦВЕТА ---
+        if (color.isLight) {
+          // Если картинка светлая, ставим стильный темно-серый цвет
+          setThemeColor('#2a2a2a')
+        } else {
+          // Если темная - берем как есть
+          setThemeColor(color.hex)
+        }
+      })
+      .catch(() => {
+        // Если ошибка - ставим дефолтный темный
+        setThemeColor('#121212') 
+      })
   }, [avatarUrl, setThemeColor])
 
   const handleBigPlay = () => {
@@ -41,9 +54,11 @@ export default function ProfileHeader({ profile, avatarUrl, tracks }: ProfileHea
   return (
     <div 
       className="relative pt-10 md:pt-24 pb-8 md:pb-12 px-4 md:px-8 transition-colors duration-700 ease-in-out"
-      style={{ background: `linear-gradient(to bottom, ${themeColor} 0%, #1a1a1a 80%, #121212 100%)` }}
+      style={{ 
+        // Градиент тоже используем "безопасный" (themeColor уже проверен)
+        background: `linear-gradient(to bottom, ${themeColor} 0%, #0a0a0a 100%)` 
+      }}
     >
-      {/* На мобилке - flex-col (колонка), на ПК - flex-row (ряд) */}
       <div className="flex flex-col md:flex-row items-center md:items-end gap-6 md:gap-8 max-w-7xl mx-auto text-center md:text-left">
         
         {/* Аватар */}
@@ -60,7 +75,6 @@ export default function ProfileHeader({ profile, avatarUrl, tracks }: ProfileHea
         <div className="flex-1 mb-2 w-full">
           <p className="hidden md:block text-sm font-bold uppercase tracking-widest text-white/80 mb-2">Исполнитель</p>
           
-          {/* Имя (Адаптивный размер) */}
           <h1 className="text-4xl md:text-7xl lg:text-8xl font-black tracking-tight mb-4 md:mb-6 drop-shadow-lg text-white break-words">
             {profile.username}
           </h1>
